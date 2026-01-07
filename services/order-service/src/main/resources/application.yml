@@ -1,16 +1,31 @@
 server:
   port: 8086
+
 spring:
-  application:
-    name: order-service
+  datasource:
+    url: jdbc:postgresql://localhost:15432/ep?currentSchema=order
+    username: ep
+    password: ep
+
+  jpa:
+    properties:
+      hibernate:
+        default_schema: order
+
+  flyway:
+    enabled: true
+    schemas: order
+    default-schema: order
+    locations: classpath:db/migration
+
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
 grpc:
   client:
     inventory:
       address: "static://localhost:9090"
       negotiationType: PLAINTEXT
-
