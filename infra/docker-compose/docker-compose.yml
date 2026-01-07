@@ -1,0 +1,75 @@
+name: ecommerce-platform
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: ep-postgres
+    environment:
+      POSTGRES_USER: ep
+      POSTGRES_PASSWORD: ep
+      POSTGRES_DB: ep
+    ports:
+      - "15432:5432"
+    volumes:
+      - ep_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ep -d ep"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mongo:
+    image: mongo:7
+    container_name: ep-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - ep_mongo:/data/db
+
+  redis:
+    image: redis:7
+    container_name: ep-redis
+    ports:
+      - "6379:6379"
+
+  redpanda:
+    image: redpandadata/redpanda:v24.1.9
+    container_name: ep-redpanda
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - "1"
+      - --memory
+      - "1G"
+      - --reserve-memory
+      - "0M"
+      - --node-id
+      - "0"
+      - --check=false
+      # ДВА listener'а: internal для контейнеров, external для твоего ПК
+      - --kafka-addr
+      - INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - INTERNAL://redpanda:29092,EXTERNAL://localhost:9092
+    ports:
+      - "9092:9092"
+      - "9644:9644"
+
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.6.1
+    container_name: ep-schema-registry
+    depends_on:
+      - redpanda
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: redpanda:29092
+      SCHEMA_REGISTRY_KAFKASTORE_SECURITY_PROTOCOL: PLAINTEXT
+    ports:
+      - "8081:8081"
+
+volumes:
+  ep_postgres:
+  ep_mongo:

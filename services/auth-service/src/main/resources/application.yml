@@ -1,0 +1,25 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:15432/ep
+    username: ep
+    password: ep
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

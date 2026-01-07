@@ -1,0 +1,16 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: order-service
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+grpc:
+  client:
+    inventory:
+      address: "static://localhost:9090"
+      negotiationType: PLAINTEXT
+

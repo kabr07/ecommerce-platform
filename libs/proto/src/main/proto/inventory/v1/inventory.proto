@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package ecommerce.inventory.v1;
+
+option java_multiple_files = true;
+option java_package = "com.ecommerce.proto.inventory.v1";
+option java_outer_classname = "InventoryProto";
+
+service InventoryService {
+  rpc CheckAvailability (CheckAvailabilityRequest) returns (CheckAvailabilityResponse);
+  rpc Reserve (ReserveRequest) returns (ReserveResponse);
+  rpc Release (ReleaseRequest) returns (ReleaseResponse);
+}
+
+message CheckAvailabilityRequest {
+  string productId = 1;
+  int32 quantity = 2;
+}
+
+message CheckAvailabilityResponse {
+  bool available = 1;
+  int32 availableQuantity = 2;
+}
+
+message ReserveRequest {
+  string orderId = 1;
+  string productId = 2;
+  int32 quantity = 3;
+}
+
+message ReserveResponse {
+  bool reserved = 1;
+  string reason = 2;
+}
+
+message ReleaseRequest {
+  string orderId = 1;
+}
+
+message ReleaseResponse {
+  bool released = 1;
+}
