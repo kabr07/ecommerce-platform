@@ -16,6 +16,8 @@ dependencies {
     implementation(platform("io.grpc:grpc-bom:1.68.1"))
     implementation("io.grpc:grpc-api")
     implementation("io.grpc:grpc-core")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
