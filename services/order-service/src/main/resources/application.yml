@@ -2,21 +2,32 @@ server:
   port: 8086
 
 spring:
+  application:
+    name: order-service
+
   datasource:
-    url: jdbc:postgresql://localhost:15432/ep?currentSchema=order
+    url: jdbc:postgresql://localhost:15432/ep?currentSchema=orders
     username: ep
     password: ep
 
   jpa:
     properties:
       hibernate:
-        default_schema: order
+        default_schema: orders
 
   flyway:
     enabled: true
-    schemas: order
-    default-schema: order
+    schemas: orders
+    default-schema: orders
     locations: classpath:db/migration
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    properties:
+      schema.registry.url: http://localhost:8081
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
 
 management:
   endpoints:

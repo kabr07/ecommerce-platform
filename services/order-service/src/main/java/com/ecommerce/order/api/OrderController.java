@@ -2,15 +2,10 @@ package com.ecommerce.order.api;
 
 import com.ecommerce.order.api.dto.CreateOrderRequest;
 import com.ecommerce.order.api.dto.CreateOrderResponse;
+import com.ecommerce.order.domain.OrderEntity;
 import com.ecommerce.order.service.OrderService;
-import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * REST API заказов.
- * MVP: создаём заказ и сразу делаем reserve через gRPC.
- */
 @RestController
 @RequestMapping("/orders")
 public class OrderController {
@@ -22,13 +17,15 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateOrderResponse> create(@Valid @RequestBody CreateOrderRequest req) {
-        OrderService.Result result = orderService.createOrder(req.orderId(), req.productId(), req.qty());
+    public CreateOrderResponse create(@RequestBody CreateOrderRequest req) {
+        OrderService.Result r = orderService.createOrder(req.orderId(), req.productId(), req.qty());
+        return new CreateOrderResponse(r.orderId(), r.status(), r.message());
+    }
 
-        return ResponseEntity.ok(new CreateOrderResponse(
-                result.orderId(),
-                result.status(),
-                result.message()
-        ));
+    @GetMapping("/{orderId}")
+    public CreateOrderResponse get(@PathVariable String orderId) {
+        OrderEntity e = orderService.getOrder(orderId);
+        // message = reason
+        return new CreateOrderResponse(e.getOrderId(), e.getStatus(), e.getReason());
     }
 }

@@ -1,11 +1,67 @@
 server:
   port: 8085
+
 spring:
   application:
     name: inventory-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: inventory-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+
+      # ErrorHandlingDeserializer обязателен, чтобы не падать наглухо на десериализации
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+
+      properties:
+        # Делегаты для ErrorHandlingDeserializer
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+
+        # Мы НЕ кладём type headers в Kafka -> значит нужен default type
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: com.ecommerce.events.OrderCreatedEvent
+
+        # Разрешаем только общий пакет событий
+        spring.json.trusted.packages: com.ecommerce.events
+
+    listener:
+      ack-mode: record
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        # Не добавляем type headers (чтобы не зависеть от пакета/класса продюсера)
+        spring.json.add.type.headers: false
+
+  datasource:
+    url: jdbc:postgresql://localhost:15432/ep?currentSchema=inventory
+    username: ep
+    password: ep
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: inventory
+
+  flyway:
+    enabled: true
+    schemas: inventory
+    default-schema: inventory
+    locations: classpath:db/migration
+
 management:
   endpoints:
     web:
       exposure:
         include: health,info
 
+grpc:
+  server:
+    port: 9090

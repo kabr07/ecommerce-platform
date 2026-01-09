@@ -1,6 +1,7 @@
 import io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.testing.Test
 
 plugins {
@@ -13,7 +14,14 @@ allprojects {
     version = "0.0.1-SNAPSHOT"
 
     repositories {
+        // основной репозиторий
         mavenCentral()
+        // нужен для io.confluent:* (kafka-avro-serializer и т.п.)
+        maven("https://packages.confluent.io/maven/")
+    }
+
+    tasks.withType<JavaCompile>().configureEach {
+        options.encoding = "UTF-8"
     }
 }
 
@@ -35,7 +43,7 @@ subprojects {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    tasks.withType<Test> {
+    tasks.withType<Test>().configureEach {
         useJUnitPlatform()
     }
 }

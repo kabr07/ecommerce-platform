@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "OrderStatusChangedEvent",
+  "namespace": "com.ecommerce.avro.order",
+  "fields": [
+    { "name": "orderId", "type": "string" },
+    { "name": "status", "type": "string" },
+    { "name": "reason", "type": "string" },
+    { "name": "changedAt", "type": "long" }
+  ]
+}

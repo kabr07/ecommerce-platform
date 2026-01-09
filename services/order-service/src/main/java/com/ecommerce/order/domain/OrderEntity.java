@@ -8,7 +8,7 @@ import java.time.OffsetDateTime;
  * В MVP: один товар в заказе, минимум полей.
  */
 @Entity
-@Table(name = "orders")
+@Table(name = "orders", schema = "orders")
 public class OrderEntity {
 
     @Id
@@ -30,6 +30,12 @@ public class OrderEntity {
     @Column(name="created_at", nullable = false)
     private OffsetDateTime createdAt = OffsetDateTime.now();
 
+    @Column(name="reason")
+    private String reason;
+
+
+
+
     protected OrderEntity() {}
 
     public OrderEntity(String orderId, String productId, int qty, String status) {
@@ -45,6 +51,8 @@ public class OrderEntity {
     public int getQty() { return qty; }
     public String getStatus() { return status; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
+    public String getReason() { return reason; }
+    public void setReason(String reason) { this.reason = reason; }
 
     public void setStatus(String status) { this.status = status; }
 }
